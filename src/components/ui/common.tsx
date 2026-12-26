@@ -101,13 +101,13 @@ export function KpiCard({
         onClick ? 'cursor-pointer hover:border-royal-300 hover:shadow-elevated dark:hover:border-royal-700' : 'cursor-default'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-1.5">
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</p>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</p>
           <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{value}</p>
           {subtext && <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{subtext}</p>}
         </div>
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${accentMap[accent]}`}>{icon}</div>
+        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${accentMap[accent]}`}>{icon}</div>
       </div>
     </button>
   );

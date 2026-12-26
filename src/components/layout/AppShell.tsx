@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -56,6 +56,7 @@ export function AppShell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -70,6 +71,7 @@ export function AppShell() {
     setMobileMenuOpen(false);
     setNotifOpen(false);
     setRoleMenuOpen(false);
+    mainRef.current?.scrollTo({ top: 0 });
   }, [location.pathname]);
 
   const unreadCount = data.notifications.filter((n) => !n.read).length;
@@ -115,10 +117,10 @@ export function AppShell() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 print:h-auto print:overflow-visible">
       {/* Desktop Sidebar */}
       <aside
-        className={`no-print hidden shrink-0 flex-col bg-gradient-to-b from-royal-900 via-royal-900 to-royal-950 text-white transition-all duration-200 lg:flex ${
+        className={`no-print hidden h-full shrink-0 flex-col bg-gradient-to-b from-royal-900 via-royal-900 to-royal-950 text-white transition-all duration-200 lg:flex ${
           sidebarCollapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
@@ -179,9 +181,9 @@ export function AppShell() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden print:h-auto print:overflow-visible">
         {/* Header */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:px-6">
+        <header className="no-print z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -200,7 +202,7 @@ export function AppShell() {
               <Search className="h-4 w-4 shrink-0" />
               <span className="hidden truncate sm:inline">Search SKUs, orders, retailers...</span>
               <span className="sm:hidden">Search</span>
-              <kbd className="ml-auto hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-900 sm:inline">
+              <kbd className="ml-auto hidden shrink-0 whitespace-nowrap rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-900 sm:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -326,25 +328,27 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">
-          <Outlet />
-        </main>
+        {/* Independently Scrollable Module Content */}
+        <div ref={mainRef} className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden print:overflow-visible">
+          <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">
+            <Outlet />
+          </main>
 
-        {/* Footer */}
-        <footer className="no-print border-t border-slate-200 bg-white px-6 py-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>
-              <strong>LEO Distribution360</strong> · Demonstration data persisted in browser localStorage · No live payments or GPS tracking
-            </span>
-            <span>
-              Powered by{' '}
-              <a href="https://www.legendaryone.in" target="_blank" rel="noreferrer" className="font-medium text-royal-700 hover:underline dark:text-royal-400">
-                Legendary One
-              </a>
-            </span>
-          </div>
-        </footer>
+          {/* Footer */}
+          <footer className="no-print mt-auto border-t border-slate-200 bg-white px-6 py-3 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                <strong>LEO Distribution360</strong> · Demonstration data persisted in browser localStorage · No live payments or GPS tracking
+              </span>
+              <span>
+                Powered by{' '}
+                <a href="https://www.legendaryone.in" target="_blank" rel="noreferrer" className="font-medium text-royal-700 hover:underline dark:text-royal-400">
+                  Legendary One
+                </a>
+              </span>
+            </div>
+          </footer>
+        </div>
       </div>
 
       <GlobalSearchModal />
